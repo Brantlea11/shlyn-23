@@ -8,19 +8,17 @@
    with the passcode; never put plaintext card secrets here.
    ============================================================ */
 window.GIFT_CONFIG = {
-  recipientName: "Shlyn",                 // Ashlyn "Shlyn" Freeman
-  eyebrow: "Worth Every Screw",
-  greetLine: "Happy Birthday,",
+  recipientName: "Shlyn",
   fromLine: "From Bea",
-  footerText: "Happy 23rd, Shlyn",         // shown under the dachshund on every view
-  frontCardCue: "Tap to open",             // small line under "Shlyn" on the front birthday card
+  footerText: "Okay, we got a little carried away — AI is awesome.",
 
-  // ---- Birthday card / personal note (tap the front "23rd Birthday" card to open) ----
+  /* ============================================================
+     BEA: paste your personal birthday letter in the quotes below.
+     This is the one easy-to-edit spot for the opened note.
+     ============================================================ */
   birthdayCard: {
-    pill: "23rd Birthday Card",
-    salutation: "Dear Shlyn,",
-    message: "[Your personal birthday message goes here — easy to edit anytime in this config block.]",
-    signOff: "Love,",
+    letter: "[Bea's birthday letter goes here — coming soon!]",
+    budgetJoke: "Debated putting $100 on red or black for you… went with 4 gift cards instead.",
     signature: "Bea"
   },
 
@@ -29,16 +27,16 @@ window.GIFT_CONFIG = {
   // AES-256-GCM payload of each card's fields. Key is PBKDF2-SHA256
   // from the unlock passcode (200000 iterations, 16-byte salt, 12-byte IV).
   encryptedCards: {
-    salt: "dO9J+1BBX+IhuZiBl0i9Yg==",
-    iv: "BxhWgtCFEfBNwj8d",
-    data: "WElg1iKTY/9Ew79ezwm5kELp4h2rrVv3raL/Jcv8hnFEeHDWzszRk+HHX18Kv6+5IL8NZLKvBSG8RfDzBEOPON9eVeKXsIb8zkdoA1nz6NubQ6a3qxP1CL28kZ1pn8J3oQ8z5EuJ+GCtpsGaX/Vhq2rmsfPyjO4nzJm6EQNqTfoLFHba930AfAd/JWoYhr2icVCcS8RJibV8FUaAt0qop4ostJbpz3OBD7beleOe3NhvUYLmUKQDsziUzIv5b7RnGZz4OxynjGadYxFQnjlO99Gd8oEjr0icItx6hSXL/tpFO+4oHr14KhoeGxbBxfoCcVFrXXnYzIMNq0ZDjjYj9yBsIe57Ndfh0yg9js3avCMVN91Ign3CLazP8OnpP+XcgBbjRy+oYHG5V3VLtnP8xrjhycjlT2T5SIsjZuzZ9uKp/Non1eh5NtE8VH6K85GVXgFGekwAt6FmHwYhQ7AUtMhsyt30U78NssfKiYZbdFEVvRTbJYd8SnUFuBnrcLnVuWX36sHLxZHHHn9d8CYNMwWnONmm6KoqWJno6/sCwqgUOHuOisbJyOpK2+CaxmU9tC4fCdf6gpzsXoPn0et+jVFCahanuBi1sBrw79Upue+p6K+ss4J09q71sMIhMAuhmkc=",
+    salt: "S8sShJPn9l9r9AbODmI/RA==",
+    iv: "G7rCaUqjNeD3Ybzb",
+    data: "6LsKSfhna2zpRiyilnx7c8P6bAqmCeRbL0X7axM1LsN1pLdrCa+18Gd2tdl+b+qZK1dD/xs1XYFfN9jnLhrBW/S5buxpXEO9mtmi8GBIslLS0Nqb4yRwSFrszRP3C5CMyd9T1BOeQFQZj09guQr7jFgi0weAQ8I0FdTmNAmtY1ltPlo35yGNFFLcxB/WvVaQO7oiGtaBEsN9weeYRbhDbsnV9RTiizZwzqJLeS5E4HqErvMEvIkbTkDVqTXpw3lWEld0yODj2Nkal4Llm/Hz98cwtBSE28k5qqLMLufqUzgNbgsOFoeM5UdC84xJyGfThnVxMUdRdOv11D7jy05PzI7idweoHNizHS+FbczuB8D2RfMl4RRHCHuOW5xU+w2uuFmohrqJSTZhb+X8i13TzRBLSsPrUg27RNLFkBhOO1KSpWswjYGgy/22yCKQYdSm57PqGZXmqq5EkKrfwpu3FWA5b6hDso2afM8YF8ol2CJyNMQdC+GoTXVy2ABW+Ezrt3JH8qsJJ68r6tq1SV9nY2pwT14nBfokxIs9m/4MW8U5ENiHsW6XvYArw2Qe9Z5vVxyRuMxO4nN7AF1mjUyv99V8f3MLA5v35dZbzO4YAoTXAE7CzaNCBshDlSzrUtewTCo=",
     iterations: 200000
   },
 
   cards: [
     {
       id: "ulta", brand: "Ulta Beauty", short: "ULTA", tone: "tone-ulta",
-      amount: "$25.00",                   // manual balance — update by hand
+      amount: "$25",
       fields: [],
       balanceUrl: "https://www.ulta.com/guestservices/gift-cards",
       balanceLinkText: "Check Balance on Ulta.com ↗",
@@ -46,15 +44,15 @@ window.GIFT_CONFIG = {
     },
     {
       id: "doordash", brand: "DoorDash", short: "DOORDASH", tone: "tone-doordash",
-      amount: "$25.00",
+      amount: "$25",
       fields: [],
-      balanceUrl: "",                     // no public checker — leave blank to hide the button
+      balanceUrl: "",
       balanceLinkText: "",
       how: "<b>How to use it:</b> In the DoorDash app, redeem this PIN. Your credit will appear under Account → Payments."
     },
     {
       id: "chilis", brand: "Chili's", short: "CHILI'S", tone: "tone-chilis",
-      amount: "$25.00",
+      amount: "$25",
       fields: [],
       balanceUrl: "https://chilis.gift.solutions/balance",
       balanceLinkText: "Check Chili's Card Balance ↗",
@@ -62,7 +60,7 @@ window.GIFT_CONFIG = {
     },
     {
       id: "target", brand: "Target", short: "TARGET", tone: "tone-target",
-      amount: "$25.00",
+      amount: "$25",
       fields: [],
       balanceUrl: "https://www.target.com/giftcard/check-balance",
       balanceLinkText: "Check Target Card Balance ↗",
