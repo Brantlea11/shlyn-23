@@ -166,13 +166,49 @@ body.is-detail .detail{display:flex}
 .burst{position:fixed; inset:0; pointer-events:none; z-index:30; overflow:hidden}
 .burst i{position:absolute; left:0; top:0; display:block; opacity:0}
 
-.gate{position:fixed; inset:0; z-index:50; background:var(--ivory); display:none; align-items:center; justify-content:center; flex-direction:column; gap:16px;
-  padding:calc(24px + var(--sat)) calc(24px + var(--sar)) calc(24px + var(--sab)) calc(24px + var(--sal))}
+.num.long{font-size:16px; letter-spacing:.06em}
+.num.pin.long{font-size:18px; letter-spacing:.08em}
+
+body.is-locked .page{visibility:hidden}
+.gate{position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center;
+  padding:calc(24px + var(--sat)) calc(24px + var(--sar)) calc(24px + var(--sab)) calc(24px + var(--sal));
+  background:
+    radial-gradient(120% 60% at 50% -10%, #FBE6E2 0%, rgba(251,230,226,0) 60%),
+    radial-gradient(80% 40% at 100% 100%, #F7E3DC 0%, rgba(247,227,220,0) 70%),
+    var(--ivory)}
 .gate.on{display:flex}
-.gate h2{font-family:var(--serif); font-weight:500; font-size:34px}
-.gate input{font-size:24px; letter-spacing:.5em; text-align:center; width:200px; padding:10px; border:1px solid var(--blush-deep); border-radius:12px; background:#fff; color:var(--ink)}
-.gate button{padding:12px 28px; border-radius:999px; border:0; background:var(--rose); color:#fff; letter-spacing:.2em; text-transform:uppercase; font-size:12px; font-family:var(--sans); cursor:pointer}
-.gate .err{color:var(--rose-deep); font-size:13px; min-height:18px}
+.gate-card{width:min(100%, 340px); position:relative; overflow:hidden; text-align:center;
+  padding:34px 26px 28px; border-radius:24px;
+  background:linear-gradient(165deg, #FFF9F6 0%, #FCEFEC 52%, #F8E2DE 100%);
+  box-shadow:0 24px 44px -20px rgba(142,79,90,.45), 0 4px 10px rgba(142,79,90,.10), 0 0 0 1.5px rgba(201,150,127,.55)}
+.gate-card::before{content:""; position:absolute; left:0; right:0; top:0; height:5px;
+  background:linear-gradient(90deg,#B76E79,#F1D3C4 30%,#C9967F 50%,#F1D3C4 70%,#B76E79)}
+.gate-lock{width:48px; height:48px; margin:6px auto 14px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  color:var(--rose-deep); background:linear-gradient(180deg,#FFFFFF,#FBEDEA);
+  box-shadow:0 0 0 1px rgba(201,150,127,.55), 0 8px 16px -12px rgba(142,79,90,.55)}
+.gate-eyebrow{font-size:11px; letter-spacing:.32em; text-transform:uppercase; color:var(--rose); font-weight:500; padding-left:.32em}
+.gate h2{font-family:var(--serif); font-weight:500; font-size:34px; line-height:1.05; color:var(--ink); margin-top:8px}
+.gate-sub{margin-top:8px; font-family:var(--serif); font-style:italic; font-size:17px; color:#6B4E53}
+.gate form{display:flex; flex-direction:column; align-items:center; gap:14px; margin-top:22px}
+.gate input{font-family:var(--sans); font-size:26px; letter-spacing:.42em; text-align:center; width:100%; max-width:240px;
+  padding:12px 10px 12px calc(10px + .42em); border:1px solid var(--blush-deep); border-radius:14px; background:#fff; color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 6px 14px -12px rgba(142,79,90,.45)}
+.gate input:focus{outline:2px solid var(--rose); outline-offset:2px}
+.gate button{padding:13px 32px; border-radius:999px; border:0; cursor:pointer; min-width:148px;
+  background:linear-gradient(135deg,#C98A90,#B76E79 55%,#A8616B); color:#fff;
+  letter-spacing:.2em; text-transform:uppercase; font-size:12px; font-family:var(--sans); font-weight:500;
+  box-shadow:0 10px 20px -12px rgba(142,79,90,.7), inset 0 1px 0 rgba(255,255,255,.28); touch-action:manipulation}
+.gate button:disabled{opacity:.7; cursor:wait}
+.gate button:focus-visible{outline:2px solid var(--rose-deep); outline-offset:3px}
+.gate .err{color:var(--rose-deep); font-size:13.5px; min-height:20px; margin-top:14px}
+.gate.shake .gate-card{animation:gateShake .42s ease}
+@keyframes gateShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px)}
+  40%{transform:translateX(8px)}
+  60%{transform:translateX(-5px)}
+  80%{transform:translateX(5px)}
+}
 /* ================= v2 EDITS ================= */
 /* Front birthday card is tappable */
 .pocket{pointer-events:auto; cursor:pointer; display:block; appearance:none; -webkit-appearance:none; padding:0; width:auto; border:0; text-align:center; font:inherit; color:var(--ink);
