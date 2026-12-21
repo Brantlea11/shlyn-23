@@ -19,14 +19,7 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
-<div class="gate" id="gate" aria-hidden="true">
-  <h2>Enter the secret code</h2>
-  <input id="gateInput" type="password" inputmode="numeric" autocomplete="off" aria-label="Passcode">
-  <button id="gateBtn" type="button">Unlock</button>
-  <div class="err" id="gateErr" role="status"></div>
-</div>
-
+<body class="is-locked">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="dachSvg" viewBox="0 0 124 60">
     <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
@@ -43,6 +36,22 @@
   <symbol id="purseSvg" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5.5A4 4 0 0 1 16 5.5V7"/><path d="M2 12h20"/><rect x="10.5" y="10.5" width="3" height="3" rx=".6"/></symbol>
   <symbol id="lockSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></symbol>
 </defs></svg>
+
+<div class="gate on" id="gate" aria-hidden="false">
+  <div class="gate-card">
+    <div class="gate-lock" aria-hidden="true">
+      <svg width="22" height="22"><use href="#lockSvg"/></svg>
+    </div>
+    <p class="gate-eyebrow">From Bea</p>
+    <h2>Enter the secret code</h2>
+    <p class="gate-sub">Six digits unlock Shlyn’s gifts.</p>
+    <form id="gateForm" autocomplete="off">
+      <input id="gateInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" enterkeyhint="go" aria-label="6-digit passcode" aria-describedby="gateErr">
+      <button id="gateBtn" type="submit">Unlock</button>
+    </form>
+    <div class="err" id="gateErr" role="status" aria-live="polite"></div>
+  </div>
+</div>
 
 <main class="page">
   <!-- ============ OVERVIEW ============ -->

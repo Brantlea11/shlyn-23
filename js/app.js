@@ -7,6 +7,8 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const cards = CONFIG.cards || [];
+  const STORAGE_KEY = "shlyn23.unlockedCards";
+  const WRONG_PASSCODE = "Incorrect passcode — try again";
 
   $("eyebrow").textContent = CONFIG.eyebrow;
   $("greetLine").textContent = CONFIG.greetLine;
@@ -55,8 +57,88 @@
   wallet.appendChild(pocket);
 
   let current = null;
+  let unlocked = !CONFIG.passcodeEnabled;
+
+  function cardsAreReady() {
+    return cards.every((c) => Array.isArray(c.fields) && c.fields.length > 0 && c.fields.every((f) => f && f.value));
+  }
+
+  function applyFields(map) {
+    if (!map || typeof map !== "object") return false;
+    for (const c of cards) {
+      const fields = map[c.id];
+      if (!Array.isArray(fields) || !fields.length) return false;
+      for (const f of fields) {
+        if (!f || typeof f.label !== "string" || typeof f.value !== "string" || !f.value) return false;
+      }
+      c.fields = fields.map((f) => ({
+        label: f.label,
+        value: f.value,
+        big: Boolean(f.big)
+      }));
+    }
+    return cardsAreReady();
+  }
+
+  function cacheFields() {
+    const map = {};
+    cards.forEach((c) => {
+      map[c.id] = c.fields;
+    });
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    } catch (e) {
+      /* private mode / quota — unlock still works for this page view */
+    }
+  }
+
+  function restoreCachedFields() {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      return applyFields(JSON.parse(raw));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function decryptCards(passcode) {
+    const enc = CONFIG.encryptedCards;
+    if (!enc || !enc.salt || !enc.iv || !enc.data) throw new Error("missing payload");
+    if (!window.crypto || !window.crypto.subtle) throw new Error("web crypto unavailable");
+
+    const salt = b64ToBytes(enc.salt);
+    const iv = b64ToBytes(enc.iv);
+    const data = b64ToBytes(enc.data);
+    const iterations = Number(enc.iterations) || 200000;
+
+    const keyMaterial = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(passcode),
+      "PBKDF2",
+      false,
+      ["deriveKey"]
+    );
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: salt, iterations: iterations, hash: "SHA-256" },
+      keyMaterial,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"]
+    );
+    const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, data);
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  }
 
   function openCard(id) {
+    if (!unlocked || !cardsAreReady()) return;
     const c = cards.find((x) => x.id === id);
     if (!c) return;
     current = c;
@@ -70,6 +152,7 @@
           esc(f.label) +
           '</div><div class="row"><span class="num' +
           (f.big ? " pin" : "") +
+          (String(f.value).replace(/\s+/g, "").length > 12 ? " long" : "") +
           '">' +
           esc(f.value) +
           '</span><button class="copy" type="button" data-field="' +
@@ -101,6 +184,7 @@
   }
 
   function openBirthday() {
+    if (!unlocked) return;
     const bc = CONFIG.birthdayCard;
     $("noteSalute").textContent = bc.salutation;
     $("noteMsg").textContent = bc.message;
@@ -170,24 +254,82 @@
   $("backTop").addEventListener("click", backToAll);
 
   const gate = $("gate");
-  if (CONFIG.passcodeEnabled) {
+  const gateForm = $("gateForm");
+  const gateInput = $("gateInput");
+  const gateBtn = $("gateBtn");
+  const gateErr = $("gateErr");
+  const page = document.querySelector(".page");
+
+  function showGate() {
+    document.body.classList.add("is-locked");
     gate.classList.add("on");
     gate.setAttribute("aria-hidden", "false");
-    document.querySelector(".page").setAttribute("aria-hidden", "true");
-    const tryUnlock = () => {
-      if ($("gateInput").value === String(CONFIG.passcode)) {
-        gate.classList.remove("on");
-        gate.setAttribute("aria-hidden", "true");
-        document.querySelector(".page").removeAttribute("aria-hidden");
-      } else {
-        $("gateErr").textContent = "Not quite — try again!";
-      }
-    };
-    $("gateBtn").addEventListener("click", tryUnlock);
-    $("gateInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") tryUnlock();
-    });
-    $("gateInput").focus();
+    page.setAttribute("aria-hidden", "true");
+    gateInput.focus();
+  }
+
+  function hideGate() {
+    unlocked = true;
+    document.body.classList.remove("is-locked");
+    gate.classList.remove("on", "shake");
+    gate.setAttribute("aria-hidden", "true");
+    page.removeAttribute("aria-hidden");
+    gateErr.textContent = "";
+    gateInput.value = "";
+  }
+
+  function showGateError(message) {
+    gateErr.textContent = message;
+    gate.classList.remove("shake");
+    void gate.offsetWidth;
+    gate.classList.add("shake");
+    gateInput.select();
+    gateInput.focus();
+  }
+
+  function setUnlockBusy(busy) {
+    gateBtn.disabled = busy;
+    gateInput.disabled = busy;
+    gateBtn.textContent = busy ? "Unlocking…" : "Unlock";
+  }
+
+  async function tryUnlock() {
+    const entered = String(gateInput.value || "").replace(/\D/g, "");
+    gateInput.value = entered;
+    if (entered.length !== 6) {
+      showGateError(WRONG_PASSCODE);
+      return;
+    }
+    setUnlockBusy(true);
+    gateErr.textContent = "";
+    try {
+      const map = await decryptCards(entered);
+      if (!applyFields(map)) throw new Error("invalid payload");
+      cacheFields();
+      hideGate();
+    } catch (e) {
+      showGateError(WRONG_PASSCODE);
+    } finally {
+      setUnlockBusy(false);
+    }
+  }
+
+  if (CONFIG.passcodeEnabled) {
+    if (restoreCachedFields()) {
+      hideGate();
+    } else {
+      showGate();
+      gateForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        tryUnlock();
+      });
+      gateInput.addEventListener("input", () => {
+        gateInput.value = String(gateInput.value || "").replace(/\D/g, "").slice(0, 6);
+        if (gateErr.textContent) gateErr.textContent = "";
+      });
+    }
+  } else {
+    hideGate();
   }
 
   function sparkleBurst(el) {
