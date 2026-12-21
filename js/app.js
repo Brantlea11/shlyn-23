@@ -7,57 +7,91 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const cards = CONFIG.cards || [];
-  const STORAGE_KEY = "shlyn23.unlockedCards";
+  const STORAGE_KEY = "shlyn23.unlockedCards.v2";
   const WRONG_PASSCODE = "Incorrect passcode — try again";
+  const DOG_SRC = "assets/shlyn-dog-profile-23-hat-transparent.png";
+  const DOUG_IDLE = "assets/dimmadome-pixel-sprite-transparent.png";
+  const DOUG_FRAMES = [
+    "assets/doug-wave-mid.png",
+    "assets/doug-wave-up.png",
+    "assets/doug-wave-left.png",
+    "assets/doug-wave-up.png",
+    "assets/doug-wave-right.png",
+    "assets/doug-wave-up.png",
+    "assets/doug-wave-left.png"
+  ];
 
-  $("eyebrow").textContent = CONFIG.eyebrow;
-  $("greetLine").textContent = CONFIG.greetLine;
-  $("greetName").textContent = CONFIG.recipientName;
   $("footText").textContent = CONFIG.footerText;
-  document.title = "Happy 23rd Birthday, " + CONFIG.recipientName + " — 4 Gifts from Bea";
+  document.title = "Happy Birthday, " + CONFIG.recipientName + " — Gifts from Bea";
 
-  const wallet = $("wallet");
-  const PEEK = 64;
-  const TOP = 0;
+  const track = $("carouselTrack");
+  const dots = $("dots");
+  const carousel = $("carousel");
+
   cards.forEach((c, i) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "wcard " + c.tone;
+    b.className = "gcard " + c.tone;
     b.dataset.card = c.id;
-    b.style.top = TOP + i * PEEK + "px";
-    b.style.zIndex = String(i + 1);
-    b.style.left = i * 7 + "px";
-    b.style.right = i * 7 + "px";
-    b.setAttribute("aria-label", "Reveal " + c.brand + " gift card, " + c.amount);
+    b.setAttribute("aria-label", "Open " + c.brand + " gift card, " + c.amount);
     b.innerHTML =
-      '<div class="quilt"></div><div class="foil"></div>' +
-      '<div class="band"><span class="brand">' + esc(c.brand) + '</span><span class="tag">' +
-      esc(String(c.amount).replace(/\.00$/, "")) +
-      "</span></div>" +
-      '<div class="seam"></div>';
-    b.addEventListener("click", () => openCard(c.id));
-    wallet.appendChild(b);
+      '<div class="sheen"></div><div class="quilt"></div>' +
+      '<div class="gcard-inner">' +
+      '<div class="gcard-top"><span class="brand">' + esc(c.brand) + '</span><span class="amt">' + esc(c.amount) + "</span></div>" +
+      '<div class="gift" aria-hidden="true"><svg width="46" height="46"><use href="#giftSvg"/></svg></div>' +
+      '<div class="cue">Tap to open</div></div>';
+    track.appendChild(b);
+
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.setAttribute("aria-label", "Show " + c.brand + " card");
+    if (i === 0) dot.classList.add("on");
+    dot.addEventListener("click", () => {
+      const card = track.children[i];
+      if (card) card.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    });
+    dots.appendChild(dot);
   });
 
-  const pocket = document.createElement("button");
-  pocket.type = "button";
-  pocket.id = "bdayCard";
-  pocket.setAttribute("aria-label", "Open your 23rd birthday card");
-  pocket.className = "pocket";
-  pocket.style.zIndex = "11";
-  pocket.style.top = TOP + cards.length * PEEK + 8 + "px";
-  pocket.innerHTML =
-    '<div class="quilt"></div><div class="foil"></div><div class="mono">' +
-    '<div class="top"><span>23rd Birthday</span><span>' + cards.length + " Gifts</span></div>" +
-    '<span class="nm">' + esc(CONFIG.recipientName) + "</span>" +
-    '<span class="flourish" aria-hidden="true"><span></span><svg width="8" height="8"><use href="#starSvg"/></svg><span></span></span>' +
-    '<span class="cue">' + esc(CONFIG.frontCardCue) + "</span>" +
-    '<div class="bot"><span>' + esc(CONFIG.fromLine) + '</span><svg class="dach" width="50" height="24"><use href="#dachSvg"/></svg></div></div>';
-  pocket.addEventListener("click", openBirthday);
-  wallet.appendChild(pocket);
+  function syncDots() {
+    const items = Array.from(track.children);
+    if (!items.length) return;
+    const left = carousel.scrollLeft;
+    let best = 0;
+    let bestDist = Infinity;
+    items.forEach((el, i) => {
+      const dist = Math.abs(el.offsetLeft - left);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i;
+      }
+    });
+    Array.from(dots.children).forEach((d, i) => d.classList.toggle("on", i === best));
+  }
+  carousel.addEventListener("scroll", syncDots, { passive: true });
+
+  let pointerStartX = 0;
+  let pointerStartY = 0;
+  let swiped = false;
+  track.addEventListener("pointerdown", (e) => {
+    pointerStartX = e.clientX;
+    pointerStartY = e.clientY;
+    swiped = false;
+  });
+  track.addEventListener("pointermove", (e) => {
+    if (Math.abs(e.clientX - pointerStartX) > 10 || Math.abs(e.clientY - pointerStartY) > 10) swiped = true;
+  });
+  track.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-card]");
+    if (!btn || swiped) return;
+    openCard(btn.dataset.card);
+  });
+
+  $("heroCard").addEventListener("click", openBirthday);
 
   let current = null;
   let unlocked = !CONFIG.passcodeEnabled;
+  let speaking = false;
 
   function cardsAreReady() {
     return cards.every((c) => Array.isArray(c.fields) && c.fields.length > 0 && c.fields.every((f) => f && f.value));
@@ -137,6 +171,13 @@
     return JSON.parse(new TextDecoder().decode(plainBuf));
   }
 
+  function showHome() {
+    stopSpeech();
+    document.body.classList.remove("is-detail", "is-note");
+    current = null;
+    window.scrollTo(0, 0);
+  }
+
   function openCard(id) {
     if (!unlocked || !cardsAreReady()) return;
     const c = cards.find((x) => x.id === id);
@@ -145,6 +186,7 @@
     $("dpillText").textContent = "Unlocked · " + c.brand;
     $("dTitle").textContent = CONFIG.recipientName + "'s " + c.brand + " Card";
     $("dBrand").textContent = c.short;
+    $("dAmount").textContent = c.amount;
     $("dFields").innerHTML = c.fields
       .map(
         (f, i) =>
@@ -162,7 +204,6 @@
           '">Copy</button></div></div>'
       )
       .join("");
-    $("dBalance").textContent = c.amount;
     const link = $("dLink");
     if (c.balanceUrl) {
       link.style.display = "flex";
@@ -172,7 +213,6 @@
       link.style.display = "none";
     }
     $("dHow").innerHTML = c.how;
-    $("dHow").hidden = false;
     document.body.classList.remove("is-note");
     document.body.classList.add("is-detail");
     const dc = $("dcard");
@@ -186,72 +226,94 @@
   function openBirthday() {
     if (!unlocked) return;
     const bc = CONFIG.birthdayCard;
-    $("noteSalute").textContent = bc.salutation;
-    $("noteMsg").textContent = bc.message;
-    $("noteSignOff").textContent = bc.signOff;
-    $("noteSignature").textContent = bc.signature;
+    $("noteMsg").textContent = bc.letter;
+    $("budgetJoke").textContent = "“" + bc.budgetJoke + "”";
+    $("noteSignature").textContent = "— " + bc.signature;
     document.body.classList.remove("is-detail");
-    $("dHow").hidden = true;
     document.body.classList.add("is-note");
-    const nc = $("noteCard");
-    nc.style.animation = "none";
-    void nc.offsetWidth;
-    nc.style.animation = "";
     window.scrollTo(0, 0);
-    sparkleBurst(nc);
-    setFooterInteractive(true);
+    sparkleBurst($("note"));
   }
 
-  function backFromNote() {
-    document.body.classList.remove("is-note");
-    setFooterInteractive(false);
-    window.scrollTo(0, 0);
-  }
-
-  function setFooterInteractive(on) {
-    const foot = document.querySelector(".foot");
-    if (on) {
-      foot.removeAttribute("aria-hidden");
-      foot.setAttribute("role", "button");
-      foot.setAttribute("tabindex", "0");
-      foot.setAttribute("aria-label", "Back to all cards");
-    } else {
-      foot.setAttribute("aria-hidden", "true");
-      foot.removeAttribute("role");
-      foot.removeAttribute("tabindex");
-      foot.removeAttribute("aria-label");
-    }
-  }
-
-  $("noteCard").addEventListener("click", backFromNote);
-  $("noteCard").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      backFromNote();
-    }
-  });
-  document.querySelector(".foot").addEventListener("click", () => {
-    if (document.body.classList.contains("is-note")) backFromNote();
-  });
-  document.querySelector(".foot").addEventListener("keydown", (e) => {
-    if ((e.key === "Enter" || e.key === " ") && document.body.classList.contains("is-note")) {
-      e.preventDefault();
-      backFromNote();
-    }
-  });
+  $("noteBack").addEventListener("click", showHome);
+  $("detailBack").addEventListener("click", showHome);
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (document.body.classList.contains("is-note")) backFromNote();
-    else if (document.body.classList.contains("is-detail")) backToAll();
+    if (document.body.classList.contains("is-note") || document.body.classList.contains("is-detail")) showHome();
   });
 
-  function backToAll() {
-    document.body.classList.remove("is-detail");
-    $("dHow").hidden = true;
-    current = null;
-    window.scrollTo(0, 0);
+  function noteSpeechText() {
+    const bc = CONFIG.birthdayCard;
+    return [
+      "Happy Birthday, " + CONFIG.recipientName + ".",
+      bc.letter,
+      bc.budgetJoke,
+      "From " + bc.signature + "."
+    ].join(" ");
   }
-  $("backTop").addEventListener("click", backToAll);
+
+  function setListenState(on) {
+    speaking = on;
+    const btn = $("listenBtn");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    $("listenLabel").textContent = on ? "Stop" : "Listen to note";
+    btn.querySelector(".listen-ico").textContent = on ? "■" : "▶";
+  }
+
+  function stopSpeech() {
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    }
+    setListenState(false);
+  }
+
+  $("listenBtn").addEventListener("click", () => {
+    const fallback = $("listenFallback");
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+      fallback.hidden = false;
+      fallback.textContent = "Speech isn’t available on this device.";
+      return;
+    }
+    fallback.hidden = true;
+    if (speaking) {
+      stopSpeech();
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(noteSpeechText());
+    utter.rate = 0.96;
+    utter.pitch = 1.02;
+    let started = false;
+    utter.onstart = () => {
+      started = true;
+      setListenState(true);
+    };
+    utter.onend = () => setListenState(false);
+    utter.onerror = () => {
+      setListenState(false);
+      if (!started) {
+        fallback.hidden = false;
+        fallback.textContent = "Speech isn’t available on this device.";
+      }
+    };
+    setListenState(true);
+    try {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+      window.speechSynthesis.speak(utter);
+    } catch (e) {
+      setListenState(false);
+      fallback.hidden = false;
+    }
+    window.setTimeout(() => {
+      if (!speaking) return;
+      if (!started && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+        setListenState(false);
+        fallback.hidden = false;
+        fallback.textContent = "Speech isn’t available on this device.";
+      }
+    }, 1800);
+  });
 
   const gate = $("gate");
   const gateForm = $("gateForm");
@@ -276,6 +338,7 @@
     page.removeAttribute("aria-hidden");
     gateErr.textContent = "";
     gateInput.value = "";
+    startDougScheduler();
   }
 
   function showGateError(message) {
@@ -337,9 +400,9 @@
     const layer = $("burst");
     const r = el.getBoundingClientRect();
     const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
+    const cy = r.top + Math.min(r.height / 2, 180);
     const colors = ["#E9C3AE", "#C9967F", "#B76E79", "#F6E1D6", "#FFFFFF", "#E8B8B4"];
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 18; i++) {
       const p = document.createElement("i");
       const size = 6 + Math.random() * 9;
       p.style.width = size + "px";
@@ -386,7 +449,6 @@
     ta.style.fontSize = "16px";
     document.body.appendChild(ta);
 
-    // iOS Safari ignores select() on readonly fields, so unlock just long enough to copy.
     ta.readOnly = false;
     ta.focus();
     ta.select();
@@ -411,8 +473,6 @@
   }
 
   function copyText(text) {
-    // Start the Clipboard API write inside the tap gesture, then use the
-    // execCommand fallback that iOS Safari still honors when the API is blocked.
     let clipboardWrite = null;
     if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
       clipboardWrite = navigator.clipboard.writeText(text);
@@ -454,4 +514,91 @@
     e.stopPropagation();
     handleCopy(btn);
   });
+
+  /* ---- Doug Dimmadome Easter egg ---- */
+  const dougEgg = $("dougEgg");
+  const dougSprite = $("dougSprite");
+  const dougBubble = $("dougBubble");
+  let dougBusy = false;
+  let dougTimer = 0;
+  let dougCount = 0;
+  let dougMax = 0;
+  let dougStarted = false;
+
+  function rand(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function playDoug() {
+    if (dougBusy || document.body.classList.contains("is-locked")) return;
+    dougBusy = true;
+    dougSprite.src = DOUG_IDLE;
+    dougBubble.classList.remove("is-on");
+    dougEgg.classList.remove("is-up", "is-ducking", "is-wave");
+    dougEgg.classList.add("is-rising");
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const riseMs = reduce ? 20 : 560;
+
+    window.setTimeout(() => {
+      dougEgg.classList.remove("is-rising");
+      dougEgg.classList.add("is-up", "is-wave");
+      let frame = 0;
+      const wave = window.setInterval(() => {
+        dougSprite.src = DOUG_FRAMES[frame % DOUG_FRAMES.length];
+        frame += 1;
+      }, reduce ? 400 : 140);
+
+      window.setTimeout(() => {
+        dougBubble.classList.add("is-on");
+      }, 280);
+
+      window.setTimeout(() => {
+        window.clearInterval(wave);
+        dougSprite.src = DOUG_IDLE;
+        dougBubble.classList.remove("is-on");
+        dougEgg.classList.remove("is-wave", "is-up");
+        dougEgg.classList.add("is-ducking");
+        window.setTimeout(() => {
+          dougEgg.classList.remove("is-ducking");
+          dougBusy = false;
+        }, reduce ? 20 : 500);
+      }, 3200);
+    }, riseMs);
+  }
+
+  function scheduleDoug(first) {
+    if (dougCount >= dougMax) return;
+    const delay = first ? rand(12000, 28000) : rand(12000, 45000);
+    dougTimer = window.setTimeout(() => {
+      playDoug();
+      dougCount += 1;
+      scheduleDoug(false);
+    }, delay);
+  }
+
+  function startDougScheduler() {
+    if (dougStarted) return;
+    dougStarted = true;
+    const force = /(?:\?|&)doug=1(?:&|$)/.test(location.search);
+    if (force) {
+      dougMax = 1;
+      dougTimer = window.setTimeout(() => {
+        playDoug();
+        dougCount = 1;
+      }, 900);
+      return;
+    }
+    // Some visits never see him; when he does appear, keep it rare.
+    if (Math.random() > 0.48) return;
+    dougMax = Math.random() < 0.35 ? 3 : 2;
+    scheduleDoug(true);
+  }
+
+  // Preload wave frames so the first pop is crisp.
+  [DOUG_IDLE].concat(DOUG_FRAMES).forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
+  void DOG_SRC;
 })();

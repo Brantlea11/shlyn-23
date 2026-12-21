@@ -8,40 +8,34 @@
 <meta name="theme-color" content="#FBF6F1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Shlyn 23">
+<meta name="apple-mobile-web-app-title" content="Shlyn">
 <meta name="color-scheme" content="light">
-<title>Happy 23rd Birthday, Shlyn — 4 Gifts from Bea</title>
+<title>Happy Birthday, Shlyn — Gifts from Bea</title>
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cormorant-garamond-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/shlyn-dog-profile-23-hat-transparent.png" as="image">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="is-locked">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <symbol id="dachSvg" viewBox="0 0 124 60">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M30 30 C30 22 40 19 52 19 L86 19 C96 19 100 24 100 30 C100 36 94 38 86 38 L46 38 C36 38 30 36 30 30 Z"/>
-      <path d="M96 24 C100 16 108 12 114 14 C117 15 118 18 121 19 C123 20 123 22 121 23 L112 25 C110 29 110 33 106 36 C103 38 99 37 98 34"/>
-      <path d="M104 17 C100 20 99 30 103 36 C106 38 109 35 108 30 C107 25 107 20 106 17 Z"/>
-      <path d="M30 28 C22 26 16 20 18 13"/>
-      <path d="M40 38 L39 50 M47 38 L47 50 M80 38 L80 50 M88 38 L89 50"/>
-      <circle cx="122" cy="20.5" r="1.2" fill="currentColor"/>
-      <circle cx="113" cy="19" r="1" fill="currentColor"/>
-    </g>
-  </symbol>
   <symbol id="starSvg" viewBox="0 0 10 10"><path d="M5 0l1.3 3.7L10 5 6.3 6.3 5 10 3.7 6.3 0 5l3.7-1.3z" fill="currentColor"/></symbol>
-  <symbol id="purseSvg" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5.5A4 4 0 0 1 16 5.5V7"/><path d="M2 12h20"/><rect x="10.5" y="10.5" width="3" height="3" rx=".6"/></symbol>
   <symbol id="lockSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></symbol>
+  <symbol id="giftSvg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8" y="20" width="32" height="20" rx="2.5"/>
+    <path d="M8 26h32"/>
+    <path d="M24 20v20"/>
+    <path d="M24 20c-4.8 0-8-2.2-8-5.2C16 12.4 18.2 11 21 12.2 23 13.1 24 16.2 24 20z"/>
+    <path d="M24 20c4.8 0 8-2.2 8-5.2C32 12.4 29.8 11 27 12.2 25 13.1 24 16.2 24 20z"/>
+  </symbol>
 </defs></svg>
 
 <div class="gate on" id="gate" aria-hidden="false">
   <div class="gate-card">
-    <div class="gate-lock" aria-hidden="true">
-      <svg width="22" height="22"><use href="#lockSvg"/></svg>
-    </div>
+    <img class="gate-dog" src="assets/shlyn-dog-profile-23-hat-transparent.png" alt="" width="168" height="112">
     <p class="gate-eyebrow">From Bea</p>
     <h2>Enter the secret code</h2>
     <p class="gate-sub">Six digits unlock Shlyn’s gifts.</p>
@@ -54,73 +48,103 @@
 </div>
 
 <main class="page">
-  <!-- ============ OVERVIEW ============ -->
-  <section class="overview" id="overview">
-    <header class="head">
-      <div class="eyebrow" id="eyebrow">Worth Every Screw</div>
-      <div class="rule"><span></span><svg width="10" height="10" aria-hidden="true"><use href="#starSvg"/></svg><span></span></div>
-      <h1><span id="greetLine">Happy Birthday,</span><br><em><span id="greetName">Shlyn</span>!</em></h1>
-    </header>
+  <section class="home" id="home">
+    <button class="hero" id="heroCard" type="button" aria-label="Open your birthday card">
+      <div class="quilt"></div>
+      <div class="foil"></div>
+      <div class="hero-inner">
+        <p class="hero-kicker">Happy Birthday</p>
+        <h1 class="hero-name"><em>Shlyn!</em></h1>
+        <span class="flourish" aria-hidden="true"><span></span><svg width="8" height="8"><use href="#starSvg"/></svg><span></span></span>
+        <p class="hero-cue">Tap to open</p>
+        <div class="hero-bot">
+          <span>From Bea</span>
+          <img class="pup" src="assets/shlyn-dog-profile-23-hat-transparent.png" alt="" width="86" height="57">
+        </div>
+      </div>
+    </button>
 
-    <div class="wallet" id="wallet" aria-label="Your four gift cards"></div>
+    <p class="gifts-label">Your gifts · swipe</p>
 
+    <div class="carousel" id="carousel" aria-label="Gift cards, swipe to browse">
+      <div class="carousel-track" id="carouselTrack"></div>
+    </div>
+    <div class="dots" id="dots" role="tablist" aria-label="Gift card pages"></div>
   </section>
 
-  <!-- ============ DETAIL ============ -->
+  <section class="note" id="note" aria-live="polite">
+    <button class="back-pill" id="noteBack" type="button">← Back</button>
+    <article class="note-card">
+      <div class="quilt"></div>
+      <div class="foil"></div>
+      <div class="note-inner">
+        <p class="hero-kicker">Happy Birthday</p>
+        <h2 class="hero-name"><em>Shlyn!</em></h2>
+        <span class="flourish" aria-hidden="true"><span></span><svg width="8" height="8"><use href="#starSvg"/></svg><span></span></span>
+
+        <button class="listen-btn" id="listenBtn" type="button" aria-pressed="false">
+          <span class="listen-ico" aria-hidden="true">▶</span>
+          <span id="listenLabel">Listen to note</span>
+          <span class="listen-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <p class="listen-fallback" id="listenFallback" hidden>Speech isn’t available on this device.</p>
+
+        <p class="note-msg" id="noteMsg"></p>
+
+        <aside class="budget-joke">
+          <p class="budget-kicker">Budget report</p>
+          <p id="budgetJoke"></p>
+        </aside>
+
+        <p class="note-sign" id="noteSignature">— Bea</p>
+      </div>
+    </article>
+  </section>
+
   <section class="detail" id="detail" aria-live="polite">
-    <button class="back-all" id="backTop" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>All cards</button>
-    <div class="dpill"><svg width="11" height="11" aria-hidden="true"><use href="#lockSvg"/></svg><span id="dpillText">Unlocked</span></div>
+    <div class="detail-top">
+      <button class="back-pill" id="detailBack" type="button">← Back</button>
+      <div class="dpill"><svg width="11" height="11" aria-hidden="true"><use href="#lockSvg"/></svg><span id="dpillText">Unlocked</span></div>
+    </div>
 
     <div class="dcard" id="dcard">
       <div class="quilt"></div>
       <div class="foil"></div>
       <div class="dcard-inner">
-        <div class="dcard-head"><div class="t" id="dTitle"></div><div class="b" id="dBrand"></div></div>
+        <div class="dcard-head">
+          <div class="t" id="dTitle"></div>
+          <div class="brand-stack">
+            <div class="b" id="dBrand"></div>
+            <div class="amt" id="dAmount">$25</div>
+          </div>
+        </div>
         <div class="fields" id="dFields"></div>
       </div>
     </div>
 
-    <div class="details">
-      <div class="balance-card">
-        <div>
-          <div class="lbl">Current Balance</div>
-          <div class="caption">Updated manually by Bea</div>
-        </div>
-        <div class="amt" id="dBalance"></div>
-      </div>
+    <div class="detail-foot">
       <a class="link-btn" id="dLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+      <p class="how" id="dHow"></p>
     </div>
   </section>
 
-  <!-- ============ BIRTHDAY CARD / PERSONAL NOTE ============ -->
-  <section class="note" id="note" aria-live="polite">
-    <article class="note-card" id="noteCard" role="button" tabindex="0" aria-label="Birthday card — tap to go back to all cards">
-      <div class="quilt"></div>
-      <div class="foil"></div>
-      <div class="note-inner">
-        <div class="note-top"><span class="flourish" aria-hidden="true"><span></span><svg width="8" height="8"><use href="#starSvg"/></svg><span></span></span></div>
-        <h2 class="note-salute" id="noteSalute">Dear Shlyn,</h2>
-        <p class="note-msg" id="noteMsg"></p>
-        <div class="note-sign">
-          <div class="so" id="noteSignOff">Love,</div>
-          <div class="sg" id="noteSignature">Bea</div>
-        </div>
-        <div class="note-dach"><svg class="dach" width="50" height="24" aria-hidden="true"><use href="#dachSvg"/></svg></div>
-      </div>
-    </article>
-  </section>
-
-  <p class="how" id="dHow" hidden></p>
-
-  <footer class="foot" aria-hidden="true">
+  <footer class="foot">
     <div class="motif">
       <span class="side"><span></span><svg width="8" height="8" aria-hidden="true"><use href="#starSvg"/></svg></span>
-      <svg width="58" height="28" aria-hidden="true"><use href="#dachSvg"/></svg>
+      <img class="pup foot-pup" src="assets/shlyn-dog-profile-23-hat-transparent.png" alt="" width="72" height="48">
       <span class="side r"><svg width="8" height="8" aria-hidden="true"><use href="#starSvg"/></svg><span></span></span>
     </div>
-    <div class="sig" id="footText"></div>
+    <p class="sig" id="footText"></p>
   </footer>
 </main>
+
+<div class="doug-egg" id="dougEgg" aria-hidden="true">
+  <div class="doug-bubble" id="dougBubble">
+    <p>I'm Doug Dimmadome,<br>owner of the<br>Dimmsdale<br>Dimmadome!</p>
+  </div>
+  <img class="doug-sprite" id="dougSprite" src="assets/dimmadome-pixel-sprite-transparent.png" alt="" width="96" height="252">
+</div>
+
 <div class="burst" id="burst" aria-hidden="true"></div>
 <noscript>Please enable JavaScript to open Shlyn’s birthday gifts.</noscript>
 
