@@ -1,6 +1,6 @@
-# Shlyn’s Birthday — Layout E
+# Shlyn’s Birthday
 
-A mobile-first birthday gift site: an editorial **Happy Birthday Shlyn!** title header and a swipeable carousel of four $25 gift cards.
+A mobile-first birthday gift site: an editorial **Happy Birthday Shlyn!** title header and a stacked wallet deck of four $25 gift cards.
 
 ## Unlock
 
@@ -23,6 +23,6 @@ Then open [http://127.0.0.1:4173](http://127.0.0.1:4173) on a phone-sized viewpo
 ## What’s on the page
 
 - Passcode screen with the party-hat dachshund
-- Home: editorial **Happy Birthday Shlyn!** title header and a swipeable $25 gift-card carousel
+- Home: editorial **Happy Birthday Shlyn!** title header and a stacked $25 gift-card wallet
 - Revealed gift cards with compact **Copy** buttons, a balance link, and usage notes
 - Footer dachshund and the AI shout-out
