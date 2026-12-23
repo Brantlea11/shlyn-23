@@ -12,16 +12,6 @@ window.GIFT_CONFIG = {
   fromLine: "From Bea",
   footerText: "Okay, we got a little carried away — AI is awesome.",
 
-  /* ============================================================
-     BEA: paste your personal birthday letter in the quotes below.
-     This is the one easy-to-edit spot for the opened note.
-     ============================================================ */
-  birthdayCard: {
-    letter: "[Bea's birthday letter goes here — coming soon!]",
-    budgetJoke: "Debated putting $100 on red or black for you… went with 4 gift cards instead.",
-    signature: "Bea"
-  },
-
   passcodeEnabled: true,
 
   // AES-256-GCM payload of each card's fields. Key is PBKDF2-SHA256

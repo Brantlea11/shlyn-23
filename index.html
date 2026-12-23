@@ -49,20 +49,19 @@
 
 <main class="page">
   <section class="home" id="home">
-    <button class="hero" id="heroCard" type="button" aria-label="Open your birthday card">
+    <article class="hero" id="heroCard">
       <div class="quilt"></div>
       <div class="foil"></div>
       <div class="hero-inner">
         <p class="hero-kicker">Happy Birthday</p>
         <h1 class="hero-name"><em>Shlyn!</em></h1>
         <span class="flourish" aria-hidden="true"><span></span><svg width="8" height="8"><use href="#starSvg"/></svg><span></span></span>
-        <p class="hero-cue">Tap to open</p>
         <div class="hero-bot">
           <span>From Bea</span>
           <img class="pup" src="assets/shlyn-dog-profile-23-hat-transparent.png" alt="" width="86" height="57">
         </div>
       </div>
-    </button>
+    </article>
 
     <p class="gifts-label">Your gifts · swipe</p>
 
@@ -70,35 +69,6 @@
       <div class="carousel-track" id="carouselTrack"></div>
     </div>
     <div class="dots" id="dots" role="tablist" aria-label="Gift card pages"></div>
-  </section>
-
-  <section class="note" id="note" aria-live="polite">
-    <button class="back-pill" id="noteBack" type="button">← Back</button>
-    <article class="note-card">
-      <div class="quilt"></div>
-      <div class="foil"></div>
-      <div class="note-inner">
-        <p class="hero-kicker">Happy Birthday</p>
-        <h2 class="hero-name"><em>Shlyn!</em></h2>
-        <span class="flourish" aria-hidden="true"><span></span><svg width="8" height="8"><use href="#starSvg"/></svg><span></span></span>
-
-        <button class="listen-btn" id="listenBtn" type="button" aria-pressed="false">
-          <span class="listen-ico" aria-hidden="true">▶</span>
-          <span id="listenLabel">Listen to note</span>
-          <span class="listen-wave" aria-hidden="true"><i></i><i></i><i></i></span>
-        </button>
-        <p class="listen-fallback" id="listenFallback" hidden>Speech isn’t available on this device.</p>
-
-        <p class="note-msg" id="noteMsg"></p>
-
-        <aside class="budget-joke">
-          <p class="budget-kicker">Budget report</p>
-          <p id="budgetJoke"></p>
-        </aside>
-
-        <p class="note-sign" id="noteSignature">— Bea</p>
-      </div>
-    </article>
   </section>
 
   <section class="detail" id="detail" aria-live="polite">
@@ -137,13 +107,6 @@
     <p class="sig" id="footText"></p>
   </footer>
 </main>
-
-<div class="doug-egg" id="dougEgg" aria-hidden="true">
-  <div class="doug-bubble" id="dougBubble">
-    <p>I'm Doug Dimmadome,<br>owner of the<br>Dimmsdale<br>Dimmadome!</p>
-  </div>
-  <img class="doug-sprite" id="dougSprite" src="assets/dimmadome-pixel-sprite-transparent.png" alt="" width="96" height="252">
-</div>
 
 <div class="burst" id="burst" aria-hidden="true"></div>
 <noscript>Please enable JavaScript to open Shlyn’s birthday gifts.</noscript>

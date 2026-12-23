@@ -10,16 +10,6 @@
   const STORAGE_KEY = "shlyn23.unlockedCards.v2";
   const WRONG_PASSCODE = "Incorrect passcode — try again";
   const DOG_SRC = "assets/shlyn-dog-profile-23-hat-transparent.png";
-  const DOUG_IDLE = "assets/dimmadome-pixel-sprite-transparent.png";
-  const DOUG_FRAMES = [
-    "assets/doug-wave-mid.png",
-    "assets/doug-wave-up.png",
-    "assets/doug-wave-left.png",
-    "assets/doug-wave-up.png",
-    "assets/doug-wave-right.png",
-    "assets/doug-wave-up.png",
-    "assets/doug-wave-left.png"
-  ];
 
   $("footText").textContent = CONFIG.footerText;
   document.title = "Happy Birthday, " + CONFIG.recipientName + " — Gifts from Bea";
@@ -87,11 +77,8 @@
     openCard(btn.dataset.card);
   });
 
-  $("heroCard").addEventListener("click", openBirthday);
-
   let current = null;
   let unlocked = !CONFIG.passcodeEnabled;
-  let speaking = false;
 
   function cardsAreReady() {
     return cards.every((c) => Array.isArray(c.fields) && c.fields.length > 0 && c.fields.every((f) => f && f.value));
@@ -172,8 +159,7 @@
   }
 
   function showHome() {
-    stopSpeech();
-    document.body.classList.remove("is-detail", "is-note");
+    document.body.classList.remove("is-detail");
     current = null;
     window.scrollTo(0, 0);
   }
@@ -213,7 +199,6 @@
       link.style.display = "none";
     }
     $("dHow").innerHTML = c.how;
-    document.body.classList.remove("is-note");
     document.body.classList.add("is-detail");
     const dc = $("dcard");
     dc.style.animation = "none";
@@ -223,96 +208,10 @@
     sparkleBurst(dc);
   }
 
-  function openBirthday() {
-    if (!unlocked) return;
-    const bc = CONFIG.birthdayCard;
-    $("noteMsg").textContent = bc.letter;
-    $("budgetJoke").textContent = "“" + bc.budgetJoke + "”";
-    $("noteSignature").textContent = "— " + bc.signature;
-    document.body.classList.remove("is-detail");
-    document.body.classList.add("is-note");
-    window.scrollTo(0, 0);
-    sparkleBurst($("note"));
-  }
-
-  $("noteBack").addEventListener("click", showHome);
   $("detailBack").addEventListener("click", showHome);
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (document.body.classList.contains("is-note") || document.body.classList.contains("is-detail")) showHome();
-  });
-
-  function noteSpeechText() {
-    const bc = CONFIG.birthdayCard;
-    return [
-      "Happy Birthday, " + CONFIG.recipientName + ".",
-      bc.letter,
-      bc.budgetJoke,
-      "From " + bc.signature + "."
-    ].join(" ");
-  }
-
-  function setListenState(on) {
-    speaking = on;
-    const btn = $("listenBtn");
-    btn.setAttribute("aria-pressed", on ? "true" : "false");
-    $("listenLabel").textContent = on ? "Stop" : "Listen to note";
-    btn.querySelector(".listen-ico").textContent = on ? "■" : "▶";
-  }
-
-  function stopSpeech() {
-    if (window.speechSynthesis) {
-      try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
-    }
-    setListenState(false);
-  }
-
-  $("listenBtn").addEventListener("click", () => {
-    const fallback = $("listenFallback");
-    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
-      fallback.hidden = false;
-      fallback.textContent = "Speech isn’t available on this device.";
-      return;
-    }
-    fallback.hidden = true;
-    if (speaking) {
-      stopSpeech();
-      return;
-    }
-    const utter = new SpeechSynthesisUtterance(noteSpeechText());
-    utter.rate = 0.96;
-    utter.pitch = 1.02;
-    let started = false;
-    utter.onstart = () => {
-      started = true;
-      setListenState(true);
-    };
-    utter.onend = () => setListenState(false);
-    utter.onerror = () => {
-      setListenState(false);
-      if (!started) {
-        fallback.hidden = false;
-        fallback.textContent = "Speech isn’t available on this device.";
-      }
-    };
-    setListenState(true);
-    try {
-      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-        window.speechSynthesis.cancel();
-      }
-      window.speechSynthesis.speak(utter);
-    } catch (e) {
-      setListenState(false);
-      fallback.hidden = false;
-    }
-    window.setTimeout(() => {
-      if (!speaking) return;
-      if (!started && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
-        setListenState(false);
-        fallback.hidden = false;
-        fallback.textContent = "Speech isn’t available on this device.";
-      }
-    }, 1800);
+    if (document.body.classList.contains("is-detail")) showHome();
   });
 
   const gate = $("gate");
@@ -338,7 +237,6 @@
     page.removeAttribute("aria-hidden");
     gateErr.textContent = "";
     gateInput.value = "";
-    startDougScheduler();
   }
 
   function showGateError(message) {
@@ -515,90 +413,5 @@
     handleCopy(btn);
   });
 
-  /* ---- Doug Dimmadome Easter egg ---- */
-  const dougEgg = $("dougEgg");
-  const dougSprite = $("dougSprite");
-  const dougBubble = $("dougBubble");
-  let dougBusy = false;
-  let dougTimer = 0;
-  let dougCount = 0;
-  let dougMax = 0;
-  let dougStarted = false;
-
-  function rand(min, max) {
-    return min + Math.random() * (max - min);
-  }
-
-  function playDoug() {
-    if (dougBusy || document.body.classList.contains("is-locked")) return;
-    dougBusy = true;
-    dougSprite.src = DOUG_IDLE;
-    dougBubble.classList.remove("is-on");
-    dougEgg.classList.remove("is-up", "is-ducking", "is-wave");
-    dougEgg.classList.add("is-rising");
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const riseMs = reduce ? 20 : 560;
-
-    window.setTimeout(() => {
-      dougEgg.classList.remove("is-rising");
-      dougEgg.classList.add("is-up", "is-wave");
-      let frame = 0;
-      const wave = window.setInterval(() => {
-        dougSprite.src = DOUG_FRAMES[frame % DOUG_FRAMES.length];
-        frame += 1;
-      }, reduce ? 400 : 140);
-
-      window.setTimeout(() => {
-        dougBubble.classList.add("is-on");
-      }, 280);
-
-      window.setTimeout(() => {
-        window.clearInterval(wave);
-        dougSprite.src = DOUG_IDLE;
-        dougBubble.classList.remove("is-on");
-        dougEgg.classList.remove("is-wave", "is-up");
-        dougEgg.classList.add("is-ducking");
-        window.setTimeout(() => {
-          dougEgg.classList.remove("is-ducking");
-          dougBusy = false;
-        }, reduce ? 20 : 500);
-      }, 3200);
-    }, riseMs);
-  }
-
-  function scheduleDoug(first) {
-    if (dougCount >= dougMax) return;
-    const delay = first ? rand(12000, 28000) : rand(12000, 45000);
-    dougTimer = window.setTimeout(() => {
-      playDoug();
-      dougCount += 1;
-      scheduleDoug(false);
-    }, delay);
-  }
-
-  function startDougScheduler() {
-    if (dougStarted) return;
-    dougStarted = true;
-    const force = /(?:\?|&)doug=1(?:&|$)/.test(location.search);
-    if (force) {
-      dougMax = 1;
-      dougTimer = window.setTimeout(() => {
-        playDoug();
-        dougCount = 1;
-      }, 900);
-      return;
-    }
-    // Some visits never see him; when he does appear, keep it rare.
-    if (Math.random() > 0.48) return;
-    dougMax = Math.random() < 0.35 ? 3 : 2;
-    scheduleDoug(true);
-  }
-
-  // Preload wave frames so the first pop is crisp.
-  [DOUG_IDLE].concat(DOUG_FRAMES).forEach((src) => {
-    const img = new Image();
-    img.src = src;
-  });
   void DOG_SRC;
 })();
