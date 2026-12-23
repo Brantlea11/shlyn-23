@@ -54,20 +54,22 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; opacity:.
 body.is-detail .home{display:none}
 
 .hero{
-  position:relative; width:100%; min-height:292px; padding:0; cursor:default;
+  position:relative; display:flex; width:100%; min-height:292px; padding:0; cursor:default;
   border-radius:26px; overflow:hidden; text-align:center; color:var(--ink);
   background:linear-gradient(165deg, #FBE3DF 0%, #F4CBC7 42%, #EBB7B3 100%);
   box-shadow:0 18px 34px -18px rgba(142,79,90,.5), 0 0 0 1.5px rgba(201,150,127,.55);
 }
 .hero-inner{
-  position:relative; z-index:1; margin:14px; min-height:264px; border:1px dashed rgba(142,79,90,.38);
-  border-radius:18px; padding:28px 18px 16px; display:flex; flex-direction:column; align-items:center;
+  position:relative; z-index:1; flex:1; margin:14px; min-height:264px; border:1px dashed rgba(142,79,90,.38);
+  border-radius:18px; padding:22px 18px; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; text-align:center;
 }
-.hero-kicker{font-family:var(--serif); font-weight:500; font-size:28px; line-height:1; color:#5A333B}
-.hero-name{font-family:var(--serif); font-weight:500; font-size:52px; line-height:.95; color:var(--rose-deep); margin-top:4px}
-.hero-name em{font-style:italic}
-.hero-bot{margin-top:auto; width:100%; display:flex; justify-content:space-between; align-items:flex-end;
-  font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:#7A4A53; padding:8px 4px 0}
+.hero-kicker{width:100%; font-family:var(--serif); font-weight:500; font-size:28px; line-height:1; color:#5A333B; text-align:center}
+.hero-name{width:100%; font-family:var(--serif); font-weight:500; font-size:52px; line-height:.95; color:var(--rose-deep); margin-top:4px; text-align:center}
+.hero-name em{font-style:italic; display:inline-block; padding-left:.06em}
+.hero-bot{margin-top:18px; width:100%; display:flex; justify-content:space-between; align-items:center;
+  font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:#7A4A53; padding:0 6px}
+.hero-bot span{padding-left:.28em}
 .hero-bot .pup{width:78px}
 
 .gifts-label{width:100%; margin:22px 0 12px; font-size:11px; letter-spacing:.28em; text-transform:uppercase;
@@ -214,6 +216,7 @@ body.is-locked .page{visibility:hidden}
 
 @media (max-width:374px){
   .hero{min-height:268px}
+  .hero-inner{min-height:240px}
   .hero-name{font-size:46px}
   .gcard{flex-basis:82%; height:184px}
 }
