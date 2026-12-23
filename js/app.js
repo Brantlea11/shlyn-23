@@ -14,67 +14,36 @@
   $("footText").textContent = CONFIG.footerText;
   document.title = "Happy Birthday, " + CONFIG.recipientName + " — Gifts from Bea";
 
-  const track = $("carouselTrack");
-  const dots = $("dots");
-  const carousel = $("carousel");
+  const wallet = $("wallet");
+  const PEEK = 56;
+  const TOP = 0;
 
   cards.forEach((c, i) => {
+    const isFront = i === cards.length - 1;
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "gcard " + c.tone;
+    b.className = "wcard " + c.tone + (isFront ? " is-front" : "");
     b.dataset.card = c.id;
+    b.style.top = TOP + i * PEEK + "px";
+    b.style.zIndex = String(i + 1);
+    b.style.left = i * 4 + "px";
+    b.style.right = i * 4 + "px";
     b.setAttribute("aria-label", "Open " + c.brand + " gift card, " + c.amount);
-    b.innerHTML =
-      '<div class="sheen"></div><div class="quilt"></div>' +
-      '<div class="gcard-inner">' +
-      '<div class="gcard-top"><span class="brand">' + esc(c.brand) + '</span><span class="amt">' + esc(c.amount) + "</span></div>" +
-      '<div class="gift" aria-hidden="true"><svg width="46" height="46"><use href="#giftSvg"/></svg></div>' +
-      '<div class="cue">Tap to open</div></div>';
-    track.appendChild(b);
-
-    const dot = document.createElement("button");
-    dot.type = "button";
-    dot.setAttribute("aria-label", "Show " + c.brand + " card");
-    if (i === 0) dot.classList.add("on");
-    dot.addEventListener("click", () => {
-      const card = track.children[i];
-      if (card) card.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
-    });
-    dots.appendChild(dot);
-  });
-
-  function syncDots() {
-    const items = Array.from(track.children);
-    if (!items.length) return;
-    const left = carousel.scrollLeft;
-    let best = 0;
-    let bestDist = Infinity;
-    items.forEach((el, i) => {
-      const dist = Math.abs(el.offsetLeft - left);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = i;
-      }
-    });
-    Array.from(dots.children).forEach((d, i) => d.classList.toggle("on", i === best));
-  }
-  carousel.addEventListener("scroll", syncDots, { passive: true });
-
-  let pointerStartX = 0;
-  let pointerStartY = 0;
-  let swiped = false;
-  track.addEventListener("pointerdown", (e) => {
-    pointerStartX = e.clientX;
-    pointerStartY = e.clientY;
-    swiped = false;
-  });
-  track.addEventListener("pointermove", (e) => {
-    if (Math.abs(e.clientX - pointerStartX) > 10 || Math.abs(e.clientY - pointerStartY) > 10) swiped = true;
-  });
-  track.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-card]");
-    if (!btn || swiped) return;
-    openCard(btn.dataset.card);
+    if (isFront) {
+      b.innerHTML =
+        '<div class="sheen"></div><div class="quilt"></div><div class="foil"></div>' +
+        '<div class="wcard-inner">' +
+        '<div class="wcard-top"><span class="brand">' + esc(c.brand) + '</span><span class="amt">' + esc(c.amount) + "</span></div>" +
+        '<div class="gift" aria-hidden="true"><svg width="46" height="46"><use href="#giftSvg"/></svg></div>' +
+        '<div class="cue">Tap to open</div></div>';
+    } else {
+      b.innerHTML =
+        '<div class="quilt"></div><div class="foil"></div>' +
+        '<div class="band"><span class="brand">' + esc(c.brand) + '</span><span class="tag">' + esc(c.amount) + "</span></div>" +
+        '<div class="seam"></div>';
+    }
+    b.addEventListener("click", () => openCard(c.id));
+    wallet.appendChild(b);
   });
 
   let current = null;
