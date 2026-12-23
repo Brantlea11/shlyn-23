@@ -15,8 +15,6 @@
   document.title = "Happy Birthday, " + CONFIG.recipientName + " — Gifts from Bea";
 
   const wallet = $("wallet");
-  const PEEK = 56;
-  const TOP = 0;
 
   cards.forEach((c, i) => {
     const isFront = i === cards.length - 1;
@@ -24,10 +22,8 @@
     b.type = "button";
     b.className = "wcard " + c.tone + (isFront ? " is-front" : "");
     b.dataset.card = c.id;
-    b.style.top = TOP + i * PEEK + "px";
+    b.style.setProperty("--stack", String(i));
     b.style.zIndex = String(i + 1);
-    b.style.left = i * 4 + "px";
-    b.style.right = i * 4 + "px";
     b.setAttribute("aria-label", "Open " + c.brand + " gift card, " + c.amount);
     if (isFront) {
       b.innerHTML =
