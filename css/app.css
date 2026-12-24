@@ -204,8 +204,7 @@ body.is-detail .detail{display:flex}
 .how b{font-weight:600; color:var(--ink)}
 
 /* ---- Footer ---- */
-.foot{margin-top:0; padding-top:clamp(20px, 2.6dvh, 24px); display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--rose); flex:none}
-.foot .sig{font-family:var(--serif); font-style:italic; font-size:15px; color:var(--muted); text-align:center; max-width:300px}
+.foot{margin-top:0; padding-top:clamp(20px, 2.6dvh, 24px); display:flex; flex-direction:column; align-items:center; color:var(--rose); flex:none}
 .foot .motif{display:flex; align-items:center; gap:12px; color:#B76E79}
 .foot .motif .side{display:flex; align-items:center; gap:6px; color:#C9967F; opacity:.9}
 .foot .motif .side span{width:22px; height:1px; background:linear-gradient(90deg, transparent, #C9967F)}

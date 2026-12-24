@@ -11,7 +11,6 @@
   const WRONG_PASSCODE = "Incorrect passcode — try again";
   const DOG_SRC = "assets/shlyn-dog-profile-23-hat-transparent.png";
 
-  $("footText").textContent = CONFIG.footerText;
   document.title = "Happy Birthday, " + CONFIG.recipientName + " — Gifts from Bea";
 
   const wallet = $("wallet");
