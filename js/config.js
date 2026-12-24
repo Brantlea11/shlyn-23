@@ -10,7 +10,6 @@
 window.GIFT_CONFIG = {
   recipientName: "Shlyn",
   fromLine: "From Bea",
-  footerText: "Okay, we got a little carried away — AI is awesome.",
 
   passcodeEnabled: true,
 
